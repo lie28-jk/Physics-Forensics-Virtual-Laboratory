@@ -131,6 +131,7 @@ const CHALLENGES = [
 const state = {
   currentScene: 1,
   soundEnabled: true,
+  initialSystemMomentum: 0,
   gridVisible: true,
   vectorsVisible: true,
 
@@ -1004,6 +1005,7 @@ function runSimulation() {
     return;
   }
 
+  state.initialSystemMomentum = calculateTotalMomentum();
   state.isRunning = true;
   state.isPaused = false;
   state.lastFrameTime = 0;
@@ -1517,7 +1519,7 @@ function applyObjectProperties() {
     object.mass = clamp(
       safeNumber(DOM["object-mass"].value, object.mass),
       0.01,
-      1000
+      10000
     );
 
     object.v = clamp(
@@ -1651,10 +1653,13 @@ function updateLiveMeasurements() {
     DOM["live-total-energy"].textContent = formatNumber(totalEnergy);
   }
 
-  if (DOM["live-system-impulse"]) {
-    DOM["live-system-impulse"].textContent =
-      formatNumber(totalMomentum);
-  }
+ if (DOM["live-system-impulse"]) {
+  const systemImpulse =
+    totalMomentum - state.initialSystemMomentum;
+
+  DOM["live-system-impulse"].textContent =
+    formatNumber(systemImpulse);
+}
 
   if (DOM["live-simulation-time"]) {
     DOM["live-simulation-time"].textContent =
